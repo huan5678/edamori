@@ -75,7 +75,7 @@ struct PasswordView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(isProtected ? "變更密碼" : "設定密碼").font(.headline)
-                Text("下次存檔時加密，之後在 MindBridge 或 Xmind 打開都要輸入密碼。").font(.caption).foregroundStyle(.secondary)
+                Text("下次存檔時加密，之後在 Edamori 或 Xmind 打開都要輸入密碼。").font(.caption).foregroundStyle(.secondary)
             }
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 10) {
                 GridRow { Text(isProtected ? "新密碼" : "密碼"); SecureField("", text: $password).focused($isFocused).accessibilityLabel("密碼") }

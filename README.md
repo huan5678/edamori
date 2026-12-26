@@ -1,10 +1,10 @@
-# MindBridge
+# Edamori（枝森）
 
 Mac 心智圖桌面應用（SwiftUI + AppKit）。
 
 ## 下載
 
-到 [Releases](https://github.com/huan5678/mind-bridge/releases/latest) 下載對應的 DMG，打開後把 MindBridge 拖進「應用程式」。需要 macOS 14 以上。
+到 [Releases](https://github.com/huan5678/mind-bridge/releases/latest) 下載對應的 DMG，打開後把 App 拖進「應用程式」。需要 macOS 14 以上。0.1.0 版仍使用舊名 MindBridge。
 
 - Apple 晶片（M 系列）：檔名結尾為 `AppleSilicon-arm64.dmg`
 - Intel：檔名結尾為 `Intel-x86_64.dmg`
@@ -12,6 +12,8 @@ Mac 心智圖桌面應用（SwiftUI + AppKit）。
 不確定是哪一種，可看左上角蘋果選單的「關於這台 Mac」。
 
 ## 結構
+
+內部的 target、模組與資料夾沿用舊工作名稱 MindBridge。
 
 - `MindBridgeCore/` — SwiftPM 核心：資料模型、檔案 Parser/Writer、9 種結構 Layout、匯出/匯入、主題、篩選、搜尋、搬移與方向鍵導覽
 - `MindBridgeApp/` — macOS SwiftUI App（XcodeGen 專案）
@@ -52,4 +54,4 @@ scripts/release.sh
 
 逐項功能狀態與已知缺口見 `FEATURE-COMPARISON.md`。
 
-尚未處理的上架事項：bundle id 是暫定值、沒有 App Sandbox 與 entitlements。
+Bundle ID 為 `com.nekonod.edamori`，已開啟 App Sandbox（權限見 `MindBridgeApp/MindBridge/Edamori.entitlements`）；尚未送審 Mac App Store。

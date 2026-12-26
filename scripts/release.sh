@@ -1,5 +1,6 @@
 #!/bin/bash
 # 打包發版：測試 → 建置 → 拆成兩種晶片 → 簽章 → 公證 → 製作 DMG → 公證 DMG。
+# 這是 GitHub 下載版（Developer ID）；Mac App Store 版請用 Xcode Archive，不走這支腳本。
 # 只在本機產生檔案，不會推送或建立 release；最後會印出發布指令。
 #
 #   scripts/release.sh
@@ -16,7 +17,7 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 NOTARY_PROFILE=${NOTARY_PROFILE:-mindbridge}
-VOLUME=/Volumes/MindBridge
+VOLUME=/Volumes/Edamori
 
 die() { echo "錯誤：$*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
@@ -67,7 +68,7 @@ notarize_both() {
 arrange_window() {
     osascript >/dev/null <<'A'
 with timeout of 60 seconds
-    tell application "Finder" to tell disk "MindBridge"
+    tell application "Finder" to tell disk "Edamori"
         open
         set w to container window
         set current view of w to icon view
@@ -77,7 +78,7 @@ with timeout of 60 seconds
         set o to icon view options of w
         set arrangement of o to not arranged
         set icon size of o to 112
-        set position of item "MindBridge.app" of w to {150, 150}
+        set position of item "Edamori.app" of w to {150, 150}
         set position of item "Applications" of w to {390, 150}
         update without registering applications
         delay 2
@@ -91,9 +92,9 @@ A
 make_dmg() {
     local stage="$WORK/$1/stage"
     mkdir -p "$stage"
-    ditto "$WORK/$1/MindBridge.app" "$stage/MindBridge.app"
+    ditto "$WORK/$1/Edamori.app" "$stage/Edamori.app"
     ln -s /Applications "$stage/Applications"
-    hdiutil create -quiet -volname MindBridge -srcfolder "$stage" -fs HFS+ -format UDRW "$WORK/$1/rw.dmg"
+    hdiutil create -quiet -volname Edamori -srcfolder "$stage" -fs HFS+ -format UDRW "$WORK/$1/rw.dmg"
     hdiutil attach -quiet -noautoopen "$WORK/$1/rw.dmg"
     touch "$WORK/mounted"
     arrange_window
@@ -115,26 +116,27 @@ xcodebuild -project "$ROOT/MindBridgeApp/MindBridge.xcodeproj" -scheme MindBridg
     -configuration Release -derivedDataPath "$WORK/build" -destination 'generic/platform=macOS' \
     ONLY_ACTIVE_ARCH=NO ARCHS="arm64 x86_64" CODE_SIGNING_ALLOWED=NO build >"$WORK/build.log" 2>&1 ||
     { grep -E 'error:' "$WORK/build.log" >&2 || tail -40 "$WORK/build.log" >&2; die "建置失敗"; }
-APP="$WORK/build/Build/Products/Release/MindBridge.app"
+APP="$WORK/build/Build/Products/Release/Edamori.app"
 
 step "拆成兩種晶片並簽章"
 for arch in arm64 x86_64; do
     mkdir -p "$WORK/$arch"
-    ditto "$APP" "$WORK/$arch/MindBridge.app"
-    lipo "$APP/Contents/MacOS/MindBridge" -thin $arch -output "$WORK/$arch/MindBridge.app/Contents/MacOS/MindBridge"
-    codesign --force --options runtime --timestamp -s "$SIGN_IDENTITY" "$WORK/$arch/MindBridge.app"
-    codesign --verify --deep --strict "$WORK/$arch/MindBridge.app"
-    ditto -c -k --sequesterRsrc --keepParent "$WORK/$arch/MindBridge.app" "$WORK/$arch/MindBridge-$arch.zip"
+    ditto "$APP" "$WORK/$arch/Edamori.app"
+    lipo "$APP/Contents/MacOS/Edamori" -thin $arch -output "$WORK/$arch/Edamori.app/Contents/MacOS/Edamori"
+    codesign --force --options runtime --timestamp \
+        --entitlements "$ROOT/MindBridgeApp/MindBridge/Edamori.entitlements" -s "$SIGN_IDENTITY" "$WORK/$arch/Edamori.app"
+    codesign --verify --deep --strict "$WORK/$arch/Edamori.app"
+    ditto -c -k --sequesterRsrc --keepParent "$WORK/$arch/Edamori.app" "$WORK/$arch/Edamori-$arch.zip"
 done
 
 step "公證 app（通常要幾分鐘）"
-notarize_both "$WORK/arm64/MindBridge-arm64.zip" "$WORK/x86_64/MindBridge-x86_64.zip"
-for arch in arm64 x86_64; do xcrun stapler staple -q "$WORK/$arch/MindBridge.app"; done
+notarize_both "$WORK/arm64/Edamori-arm64.zip" "$WORK/x86_64/Edamori-x86_64.zip"
+for arch in arm64 x86_64; do xcrun stapler staple -q "$WORK/$arch/Edamori.app"; done
 
 step "製作 DMG"
 mkdir -p "$WORK/out"
-ARM="MindBridge-$VERSION-AppleSilicon-arm64.dmg"
-INTEL="MindBridge-$VERSION-Intel-x86_64.dmg"
+ARM="Edamori-$VERSION-AppleSilicon-arm64.dmg"
+INTEL="Edamori-$VERSION-Intel-x86_64.dmg"
 make_dmg arm64 "$WORK/out/$ARM"
 make_dmg x86_64 "$WORK/out/$INTEL"
 
@@ -152,5 +154,5 @@ step "完成：$DIST"
 cat <<E2
 
 確認 DMG 沒問題、寫好說明檔之後，發布指令：
-  gh release create v$VERSION dist/$VERSION/*.dmg --target $(git -C "$ROOT" rev-parse HEAD) --title "MindBridge $VERSION" --notes-file <說明檔>
+  gh release create v$VERSION dist/$VERSION/*.dmg --target $(git -C "$ROOT" rev-parse HEAD) --title "Edamori $VERSION" --notes-file <說明檔>
 E2

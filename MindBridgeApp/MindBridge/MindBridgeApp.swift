@@ -75,9 +75,9 @@ struct MindBridgeApp: App {
     private var tint: Color? { Color(hex: accent.isEmpty ? nil : accent) }
 
     var body: some Scene {
-        WindowGroup("MindBridge", id: "home") { HomeView().tint(tint) }
+        WindowGroup("Edamori", id: "home") { HomeView().tint(tint) }
             .defaultSize(width: 980, height: 640)
-            // No "New MindBridge Window" in the File menu; the home window
+            // No "New Edamori Window" in the File menu; the home window
             // opens at launch and from the Window menu.
             .commandsRemoved()
 

@@ -1,6 +1,6 @@
-# MindBridge App（macOS SwiftUI）
+# Edamori App（macOS SwiftUI）
 
-MindBridge 的 app 層：畫布、檢視器、大綱、甘特圖、簡報與裝置端 AI。檔案讀寫、版面計算與匯出入在同層的 `../MindBridgeCore`（SwiftPM 本地 package，已在 `project.yml` 宣告相依）。
+Edamori 的 app 層：畫布、檢視器、大綱、甘特圖、簡報與裝置端 AI。檔案讀寫、版面計算與匯出入在同層的 `../MindBridgeCore`（SwiftPM 本地 package，已在 `project.yml` 宣告相依）。
 
 ## 建置
 
@@ -34,7 +34,7 @@ open MindBridge.xcodeproj
 
 ## 目前狀態
 
-0.1.0 已發布，支援 Apple 晶片與 Intel，有 Developer ID 簽章並通過 Apple 公證。
+0.1.0 已以舊名 MindBridge 發布，支援 Apple 晶片與 Intel，有 Developer ID 簽章並通過 Apple 公證。
 
 尚未驗證：
 - 注音輸入與觸控板手感
@@ -42,6 +42,6 @@ open MindBridge.xcodeproj
 - 在 Intel Mac 上實際執行
 - 用 macOS 視窗分頁同時開多個檔案
 
-上架 Mac App Store 前還要處理：
-- bundle id `com.mindbridge.app` 是暫定值
-- 沒有 entitlements，未開啟 App Sandbox
+App Sandbox：
+- 只開使用者選取檔案的讀寫、app-scope bookmark 與列印，見 `MindBridge/Edamori.entitlements`
+- 最近使用的檔案靠 `NSDocumentController`：系統會自己保存權限，重啟、搬移或改名後仍可開啟

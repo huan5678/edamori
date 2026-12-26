@@ -95,7 +95,7 @@ struct HomeView: View {
                     .resizable()
                     .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("MindBridge")
+                    Text("Edamori")
                         .font(.headline)
                     Text("心智圖")
                         .font(.caption)
@@ -284,6 +284,8 @@ struct HomeView: View {
     // MARK: - Actions
 
     private func reloadRecents() {
+        // In the App Sandbox these come with access: the system keeps a
+        // security-scoped bookmark for each, also after a move or rename.
         let urls = NSDocumentController.shared.recentDocumentURLs
         var seen = Set<URL>()
         recents = urls.prefix(recentLimit).compactMap { url in

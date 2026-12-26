@@ -56,7 +56,7 @@ enum StyleFiles {
     static func importStyles() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = types
-        panel.message = "選擇 MindBridge 或 Xmind 匯出的風格檔案（.xtheme）"
+        panel.message = "選擇 Edamori 或 Xmind 匯出的風格檔案（.xtheme）"
         panel.prompt = "匯入"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { add(try MapStyle.read(Data(contentsOf: url))) } catch { NSAlert(error: error).runModal() }

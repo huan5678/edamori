@@ -166,7 +166,7 @@ enum OfficeXML {
             + "xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" "
             + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
             + "<dc:title>\(escape(singleLine(title)))</dc:title>"
-            + "<dc:creator>MindBridge</dc:creator></cp:coreProperties>"
+            + "<dc:creator>Edamori</dc:creator></cp:coreProperties>"
     }
 
     static func packageRelationships(mainPart: String) -> String {
@@ -1448,13 +1448,13 @@ private struct PptxBuilder {
         let effect = "<a:effectStyle><a:effectLst/></a:effectStyle>"
         func three(_ text: String) -> String { text + text + text }
         return OfficeXML.declaration
-            + "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"MindBridge\">"
-            + "<a:themeElements><a:clrScheme name=\"MindBridge\">"
+            + "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Edamori\">"
+            + "<a:themeElements><a:clrScheme name=\"Edamori\">"
             + color("dk1", OfficePalette.ink) + color("lt1", "FFFFFF")
             + color("dk2", OfficePalette.muted) + color("lt2", "E9EDF3") + accents
             + color("hlink", OfficePalette.link) + color("folHlink", OfficePalette.muted)
-            + "</a:clrScheme><a:fontScheme name=\"MindBridge\"><a:majorFont>\(fonts)</a:majorFont>"
-            + "<a:minorFont>\(fonts)</a:minorFont></a:fontScheme><a:fmtScheme name=\"MindBridge\">"
+            + "</a:clrScheme><a:fontScheme name=\"Edamori\"><a:majorFont>\(fonts)</a:majorFont>"
+            + "<a:minorFont>\(fonts)</a:minorFont></a:fontScheme><a:fmtScheme name=\"Edamori\">"
             + "<a:fillStyleLst>\(three(placeholderFill))</a:fillStyleLst><a:lnStyleLst>\(three(line))</a:lnStyleLst>"
             + "<a:effectStyleLst>\(three(effect))</a:effectStyleLst>"
             + "<a:bgFillStyleLst>\(three(placeholderFill))</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"

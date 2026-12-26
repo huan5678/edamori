@@ -1,6 +1,6 @@
 # MindBridgeCore
 
-MindBridge 的核心：資料模型、檔案讀寫、版面計算、匯入匯出、樣式與任務排程。純 Swift、沒有第三方相依，不含任何畫面；UI 在同層的 `../MindBridgeApp`。
+Edamori 的核心：資料模型、檔案讀寫、版面計算、匯入匯出、樣式與任務排程。純 Swift、沒有第三方相依，不含任何畫面；UI 在同層的 `../MindBridgeApp`。
 
 需求：macOS 13 以上、Swift 5.9 以上。檔案密碼用到 CryptoKit 與 CommonCrypto，因此只能在 Apple 平台編譯。
 

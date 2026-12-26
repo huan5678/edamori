@@ -1,9 +1,9 @@
-# MindBridge — XcodeGen project spec.
+# Edamori（枝森） — XcodeGen project spec.
 # Generate with:  xcodegen generate   (run inside MindBridgeApp/)
-# TODO-VERIFY: bundle id / team / signing are placeholders for local builds.
+# Target and module names keep the old working title, MindBridge.
 name: MindBridge
 options:
-  bundleIdPrefix: com.mindbridge
+  bundleIdPrefix: com.nekonod
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
@@ -27,20 +27,20 @@ targets:
         product: MindBridgeCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.mindbridge.app
-        PRODUCT_NAME: MindBridge
-        MARKETING_VERSION: "0.1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.nekonod.edamori
+        PRODUCT_NAME: Edamori
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         ENABLE_HARDENED_RUNTIME: YES
-        # TODO-VERIFY: add CODE_SIGN_ENTITLEMENTS (App Sandbox +
-        # user-selected files) before distributing / Mac App Store.
+        CODE_SIGN_ENTITLEMENTS: MindBridge/Edamori.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: MindBridge/Info.plist
       properties:
-        CFBundleDisplayName: MindBridge
+        CFBundleDisplayName: Edamori
+        LSApplicationCategoryType: public.app-category.productivity
         # Makes the system's own menus and panels Traditional Chinese too.
         CFBundleDevelopmentRegion: zh-Hant
         CFBundleLocalizations: [zh-Hant]
@@ -73,18 +73,18 @@ targets:
                 - xmind
               public.mime-type:
                 - application/vnd.xmind.workbook
-        # Exported types MindBridge itself owns (export targets / templates).
-        # TODO-VERIFY: align identifiers with Panels/ExportView output formats.
+        # Our own type. Nothing reads or writes it yet, so no file of the
+        # old com.mindbridge.template type exists.
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.mindbridge.template
-            UTTypeDescription: MindBridge Template
+          - UTTypeIdentifier: com.nekonod.edamori.template
+            UTTypeDescription: Edamori Template
             UTTypeConformsTo:
               - org.xmind.workbook
             UTTypeTagSpecification:
               public.filename-extension:
-                - mbtemplate
+                - edamoritemplate
               public.mime-type:
-                - application/vnd.mindbridge.template
+                - application/vnd.nekonod.edamori.template
         # Formats the export panel can produce; declared so Finder/Launch
         # Services know the app handles them as export destinations.
         LSSupportsOpeningDocumentsInPlace: true

@@ -234,7 +234,7 @@ enum PitchExporter {
         let data = NSMutableData()
         var page = CGRect(origin: .zero, size: PitchDeck.canvas)
         let info = [kCGPDFContextTitle as String: state.sheet.rootTopic.title,
-                    kCGPDFContextCreator as String: "MindBridge"] as CFDictionary
+                    kCGPDFContextCreator as String: "Edamori"] as CFDictionary
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
               let context = CGContext(consumer: consumer, mediaBox: &page, info) else { return nil }
         for slide in renderer.deck.slides {

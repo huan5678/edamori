@@ -786,7 +786,7 @@ extension DocumentState {
             // Title, id and entry name come from the file, so none of
             // them may lead out of that folder.
             let folder = FileManager.default.temporaryDirectory
-                .appending(path: "MindBridge/\(UUID().uuidString)")
+                .appending(path: "Edamori/\(UUID().uuidString)")
             let entry = (name as NSString).lastPathComponent
             var fileName = topic.title.components(separatedBy: CharacterSet(charactersIn: "/:")
                 .union(.controlCharacters).union(.newlines)).joined(separator: "-")

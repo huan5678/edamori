@@ -62,7 +62,7 @@ extension Exporter {
         var lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
-            "PRODID:-//MindBridge//MindBridge//ZH-TW",
+            "PRODID:-//Edamori//Edamori//ZH-TW",
             "CALSCALE:GREGORIAN",
             "X-WR-CALNAME:\(icsText(title))",
         ]
