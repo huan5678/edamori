@@ -45,3 +45,4 @@ open MindBridge.xcodeproj
 App Sandbox：
 - 只開使用者選取檔案的讀寫、app-scope bookmark 與列印，見 `MindBridge/Edamori.entitlements`
 - 最近使用的檔案靠 `NSDocumentController`：系統會自己保存權限，重啟、搬移或改名後仍可開啟
+- 沒有網路權限，因此不能用 `WKWebView`（它的行程會當掉）；公式改用同行程的 `WebView`
