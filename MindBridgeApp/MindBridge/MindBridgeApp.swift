@@ -120,6 +120,9 @@ struct MindBridgeCommands: Commands {
                 .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(state == nil)
         }
         CommandGroup(after: .saveItem) {
+            // The system hides its own behind ⌥, with this same shortcut.
+            Button("另存新檔…") { NSApp.sendAction(#selector(NSDocument.saveAs(_:)), to: nil, from: nil) }
+                .keyboardShortcut("s", modifiers: [.command, .shift, .option]).disabled(state == nil)
             Button(state?.workbook.protection == nil ? "設定密碼…" : "變更或移除密碼…") { show(.password) }.disabled(state == nil)
         }
         CommandGroup(replacing: .printItem) {
