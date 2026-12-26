@@ -20,7 +20,7 @@ final class MindBridgeAppDelegate: NSObject, NSApplicationDelegate {
             case "blank": NSDocumentController.shared.newDocument(nil)
             case "lastDocument":
                 if let url = NSDocumentController.shared.recentDocumentURLs.first(where: {
-                    FileManager.default.fileExists(atPath: $0.path)
+                    !HiddenRecents.contains($0) && FileManager.default.fileExists(atPath: $0.path)
                 }) {
                     NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in }
                 }
@@ -84,6 +84,7 @@ struct MindBridgeApp: App {
         DocumentGroup(newDocument: { MindBridgeDocument() }) { file in
             // 回復成 brings another document object; start over with it.
             DocumentView(document: file.document).id(ObjectIdentifier(file.document)).tint(tint)
+                .onAppear { file.fileURL.map(HiddenRecents.show) }
         }
         .defaultSize(width: 1280, height: 820)
         .commands { MindBridgeCommands() }

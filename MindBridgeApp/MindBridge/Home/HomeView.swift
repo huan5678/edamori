@@ -3,6 +3,29 @@ import AppKit
 import UniformTypeIdentifiers
 import MindBridgeCore
 
+/// Recent files taken off the home screen. The system's list has no way to
+/// remove one entry, and clearing it to add the others back loses files at
+/// random in the App Sandbox, so it is left alone and these are hidden.
+enum HiddenRecents {
+    private static let key = "mindbridge.hiddenRecents"
+    private static var paths: [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+
+    static func contains(_ url: URL) -> Bool { paths.contains(url.standardizedFileURL.path) }
+
+    static func hide(_ url: URL) {
+        // Those the system has dropped in the meantime are forgotten.
+        let listed = Set(NSDocumentController.shared.recentDocumentURLs.map(\.standardizedFileURL.path))
+        let path = url.standardizedFileURL.path
+        UserDefaults.standard.set(paths.filter { listed.contains($0) && $0 != path } + [path], forKey: key)
+    }
+
+    /// The file is in use again.
+    static func show(_ url: URL) {
+        guard contains(url) else { return }
+        UserDefaults.standard.set(paths.filter { $0 != url.standardizedFileURL.path }, forKey: key)
+    }
+}
+
 /// Lets the app delegate reopen the home window (dock-icon reopen with
 /// no visible windows). HomeView registers its `openWindow` action on
 /// appear; before that there is nothing to reopen anyway.
@@ -286,7 +309,7 @@ struct HomeView: View {
     private func reloadRecents() {
         // In the App Sandbox these come with access: the system keeps a
         // security-scoped bookmark for each, also after a move or rename.
-        let urls = NSDocumentController.shared.recentDocumentURLs
+        let urls = NSDocumentController.shared.recentDocumentURLs.filter { !HiddenRecents.contains($0) }
         var seen = Set<URL>()
         recents = urls.prefix(recentLimit).compactMap { url in
             guard seen.insert(url).inserted else { return nil }
@@ -323,16 +346,7 @@ struct HomeView: View {
     }
 
     private func removeRecent(_ item: RecentItem) {
-        // NSDocumentController has no single-item removal API; clear
-        // the list and re-note the survivors in reverse order (each
-        // note puts its URL at the front), preserving their order.
-        let survivors = NSDocumentController.shared.recentDocumentURLs
-            .filter { $0 != item.url }
-        let controller = NSDocumentController.shared
-        controller.clearRecentDocuments(nil)
-        for url in survivors.reversed() {
-            controller.noteNewRecentDocumentURL(url)
-        }
+        HiddenRecents.hide(item.url)
         reloadRecents()
     }
 
