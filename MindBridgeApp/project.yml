@@ -60,7 +60,7 @@ targets:
               - org.xmind.workbook
             CFBundleTypeExtensions:
               - xmind
-            CFBundleTypeIconFile: ""
+            CFBundleTypeIconFile: XMindDocument
         # org.xmind.workbook is owned by XMind, so it is *imported*, not exported.
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: org.xmind.workbook
