@@ -200,9 +200,9 @@ struct ColorField: View {
     @State private var mixed: Task<Void, Never>?
 
     static let swatches = [
-        "#FFFFFF", "#E9ECEF", "#ADB5BD", "#495057", "#212529", "#F8D7DA", "#FFE5D0", "#FFF3CD",
-        "#D1E7DD", "#CFE2FF", "#E2D9F3", "#E5484D", "#F08C2E", "#E8B400", "#3FA66A", "#2FA7A0",
-        "#3B82F6", "#5B5BD6", "#8E5BD0", "#D6568C", "#9B2C2C", "#8A5A2B", "#1F6F54", "#1F3C88",
+        "#FFFFFF", "#E9ECEF", "#ADB5BD", "#495057", "#212529", "#F8D7DA", "#FFE5D0", "#F6F1E3",
+        "#8FCB8B", "#CFE2FF", "#E2D9F3", "#E5484D", "#F2A03D", "#E8B400", "#3FA66A", "#2FA7A0",
+        "#3B82F6", "#5B5BD6", "#8E5BD0", "#D6568C", "#9B2C2C", "#8A5A2B", "#1F5A43", "#1F3C88",
     ]
 
     var body: some View {

@@ -36,6 +36,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: MindBridge/Edamori.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Used unless another accent colour is chosen in System Settings.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: MindBridge/Info.plist
       properties:

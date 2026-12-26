@@ -101,7 +101,7 @@ struct PreferencesView: View {
                     get: { Color(hex: accent.isEmpty ? nil : accent) ?? .accentColor },
                     set: { accent = $0.hexString ?? "" }), supportsOpacity: false)
                     .labelsHidden()
-                Button("使用系統顏色") { accent = "" }.disabled(accent.isEmpty)
+                Button("使用預設顏色") { accent = "" }.disabled(accent.isEmpty)
             }
             Section("新的心智圖") {
                 Picker("風格", selection: $defaultSkeleton) {

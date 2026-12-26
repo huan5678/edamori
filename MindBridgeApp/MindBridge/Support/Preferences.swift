@@ -28,7 +28,7 @@ enum Prefs {
     static let wheelZooms = Pref("wheelZooms", true)
     static let appearance = Pref("appearance", "system")
     static let canvasBackground = Pref("canvasBackground", "dots")
-    static let defaultTheme = Pref("defaultTheme", "classic")
+    static let defaultTheme = Pref("defaultTheme", Themes.edamori.id)
     static let defaultSkeleton = Pref("defaultSkeleton", "round")
     static let showMinimap = Pref("showMinimap", true)
     static let showsTaskCard = Pref("showsTaskCard", true)
@@ -86,7 +86,7 @@ enum Prefs {
     /// New sheets start with the preferred look.
     static func styled(_ sheet: Sheet) -> Sheet {
         if let own = customStyles.first(where: { $0.id == defaultSkeleton.value }) { return own.applied(to: sheet) }
-        let theme = allThemes.first { $0.id == defaultTheme.value } ?? Themes.classic
+        let theme = allThemes.first { $0.id == defaultTheme.value } ?? Themes.edamori
         let skeleton = MapSkeleton.all.first { $0.id == defaultSkeleton.value }
         let themed = theme.applied(to: sheet)
         return skeleton?.applied(to: themed) ?? themed

@@ -178,6 +178,12 @@ public struct MapSkeleton: Sendable, Identifiable {
 /// Custom themes are just `MapTheme` values — construct one directly or
 /// derive from a built-in with `withBranchColors(_:)`.
 public enum Themes {
+    /// The app icon's colours, and what new maps start with. The first
+    /// also colours boundaries and summaries, the last floating topics.
+    public static let edamori = MapTheme(
+        id: "edamori", name: "枝森",
+        branchColors: ["#2F8560", "#F2A03D", "#8FCB8B", "#C65F3A", "#2F7F86", "#D9B44A"],
+        backgroundColor: "#FBF9F2", centralColor: "#1F5A43", centralTextColor: "#F6F1E3")
     public static let classic = MapTheme(
         id: "classic", name: "經典彩虹",
         branchColors: ["#E4572E", "#F2A03D", "#F2C14E", "#7FB069",
@@ -234,7 +240,7 @@ public enum Themes {
         branchColors: ["#D9D9D9", "#B8C1CC", "#E0B973", "#8FB8A8", "#C99AA5"],
         backgroundColor: "#2B2D31", centralColor: "#E8E8E8", centralTextColor: "#2B2D31")
 
-    public static let all: [MapTheme] = [classic, ocean, forest, warm, pastel, business,
+    public static let all: [MapTheme] = [edamori, classic, ocean, forest, warm, pastel, business,
                                          morandi, ink, sakura, midnight, deepSea, graphite]
 
     public static func theme(id: String) -> MapTheme? {

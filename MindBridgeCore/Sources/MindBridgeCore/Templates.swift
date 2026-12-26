@@ -46,7 +46,7 @@ public struct MapTemplate: Identifiable, Sendable {
     public func makeWorkbook() -> Workbook { Workbook(sheets: [makeSheet()]) }
 
     public static let all: [MapTemplate] = [
-        .init(name: "心智圖", category: "基本", structure: .mindMap, theme: Themes.classic, skeleton: "round",
+        .init(name: "心智圖", category: "基本", structure: .mindMap, theme: Themes.edamori, skeleton: "round",
               outline: "中心主題\n  分支一\n    子主題\n    子主題\n  分支二\n    子主題\n    子主題\n  分支三\n    子主題\n    子主題\n  分支四\n    子主題\n    子主題"),
         .init(name: "邏輯圖", category: "基本", structure: .logic, theme: Themes.ocean, skeleton: "capsule",
               outline: "主題\n  分類一\n    項目\n    項目\n  分類二\n    項目\n    項目\n  分類三\n    項目"),
