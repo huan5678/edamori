@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Dialogs of a document window.
 enum DocumentSheet: String, Identifiable {
-    case export, quickEntry, brainstorm, templates, generate, equation, password
+    case export, quickEntry, brainstorm, templates, saveTemplate, generate, equation, password
     var id: String { rawValue }
 }
 
@@ -188,6 +188,7 @@ struct ContentView: View {
         case .brainstorm: BrainstormView(state: state, isPresented: isPresented)
         case .equation: EquationEditor(state: state, topicId: state.selectedTopicId ?? state.visibleRootId, isPresented: isPresented)
         case .password: PasswordView(state: state, isPresented: isPresented)
+        case .saveTemplate: SaveTemplateView(state: state, isPresented: isPresented)
         case .generate:
             AIGenerateView(onCreate: { openNewDocument($0) }, isPresented: isPresented)
         case .templates:
