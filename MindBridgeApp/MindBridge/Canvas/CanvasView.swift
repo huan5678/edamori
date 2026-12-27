@@ -26,6 +26,7 @@ struct CanvasView: View {
     @State private var pointer: CGPoint = .zero
     @State private var minimapDragWorld: CGRect?
     @State private var hasAppeared = false
+    @State private var legendDrag: CGSize = .zero
 
     /// Topics being dragged and where they would land.
     private struct TopicDrag {
@@ -60,6 +61,7 @@ struct CanvasView: View {
                          selected: state.selectedMark)
                     .id("lines")
                 topics(size)
+                legend(size)
                 dragFeedback(size)
                 quickBar(size)
                 controlHandles(size)
@@ -245,6 +247,32 @@ struct CanvasView: View {
             }
         }
         .accessibilityLabel("畫布")
+    }
+
+    // MARK: Legend
+
+    @ViewBuilder private func legend(_ size: CGSize) -> some View {
+        if let legend = state.legend {
+            let center = screen(legend.frame.center, size)
+            LegendView(legend: legend, scale: state.scale)
+                .contentShape(Rectangle())
+                .onTapGesture { canvasFocused = true; state.select(topicId: nil) }
+                .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named(Self.space))
+                    .onChanged { legendDrag = $0.translation }
+                    .onEnded { value in
+                        legendDrag = .zero
+                        let origin = legend.frame.origin
+                        state.mutateSheet("移動圖例") {
+                            $0.legendPosition = LayoutPoint(x: origin.x + value.translation.width / state.scale,
+                                                            y: origin.y + value.translation.height / state.scale)
+                        }
+                    })
+                .contextMenu {
+                    Button("編輯說明文字") { state.select(topicId: nil); state.inspectorVisible = true }
+                    Button("隱藏圖例") { state.setUpSheet("隱藏圖例") { $0.showsLegend = false } }
+                }
+                .position(x: center.x + legendDrag.width, y: center.y + legendDrag.height)
+        }
     }
 
     // MARK: Zones

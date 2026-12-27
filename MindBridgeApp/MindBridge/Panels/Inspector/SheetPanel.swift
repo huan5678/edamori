@@ -25,6 +25,7 @@ struct SheetPanel: View {
         looks
         background
         watermark
+        legend
         fontAndLines
         mapStyle
         topicDisplay
@@ -207,6 +208,36 @@ struct SheetPanel: View {
                 }
             }
             if let mark = sheet.watermark { WatermarkFields(state: state, mark: mark) }
+        }
+    }
+
+    // MARK: Legend
+
+    private var legend: some View {
+        InspectorSection("圖例") {
+            SwitchRow("顯示圖例", isOn: sheet.showsLegend, help: "列出這張圖用到的標記和意思") { isOn in
+                // Below the map to begin with; from there it can be dragged.
+                let bounds = state.layout.bounds
+                setUp(isOn ? "顯示圖例" : "隱藏圖例") {
+                    $0.showsLegend = isOn
+                    if isOn, $0.legendPosition == nil { $0.legendPosition = LegendContent.start(below: bounds) }
+                }
+            }
+            if sheet.showsLegend {
+                let ids = MarkerCatalog.sorted(sheet.usedMarkerIds)
+                if ids.isEmpty { Text("替主題加上標記，就會列在這裡。").font(.callout).foregroundStyle(.secondary) }
+                ForEach(ids, id: \.self) { id in
+                    HStack(spacing: 8) {
+                        MarkerBadge(id: id)
+                        CommittedField(MarkerCatalog.name(id), text: sheet.legendName(of: id) ?? MarkerCatalog.name(id)) { text in
+                            let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                            setUp("變更圖例說明") {
+                                $0.setLegendName(name.isEmpty || name == MarkerCatalog.name(id) ? nil : name, of: id)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

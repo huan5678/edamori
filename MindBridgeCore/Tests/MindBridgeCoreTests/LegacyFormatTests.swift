@@ -23,6 +23,17 @@ final class LegacyFormatTests: XCTestCase {
         "<children><topics type=\"\(type)\">\(topics)</topics></children>"
     }
 
+    func testLegend() throws {
+        let sheet = try reopened(root: "", sheet: """
+            <legend visibility="visible"><position svg:x="-40" svg:y="60"/><marker-descriptions>
+            <marker-description marker-id="flag-red" description="重要"/></marker-descriptions></legend>
+            """).sheets[0]
+        XCTAssertTrue(sheet.showsLegend)
+        XCTAssertEqual(sheet.legendPosition, LayoutPoint(x: -40, y: 60))
+        XCTAssertEqual(sheet.legendName(of: "flag-red"), "重要")
+        XCTAssertNil(try reopened(root: "").sheets[0].rawFields["legend"])
+    }
+
     func testStylesFileAndTheme() throws {
         let styles = """
             <xmap-styles><automatic-styles>

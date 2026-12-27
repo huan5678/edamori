@@ -209,6 +209,7 @@ struct MapSnapshotView: View {
     let layout: LayoutResult
     let styles: SheetStyles
     let entries: [String: Data]
+    let legend: LegendContent?
     var margin: CGFloat = 40
     /// nil: transparent.
     var background: Color?
@@ -218,8 +219,11 @@ struct MapSnapshotView: View {
         self.sheet = sheet
         let styles = SheetStyles(sheet: sheet)
         self.styles = styles
-        self.layout = layout ?? LayoutEngine().layout(
+        var layout = layout ?? LayoutEngine().layout(
             sheet: sheet, measurer: CoreTextMeasurer(styles: styles))
+        legend = LegendContent(sheet, map: layout.bounds)
+        if let legend { layout.bounds = layout.bounds.union(legend.frame) }
+        self.layout = layout
         self.entries = entries
         self.margin = margin
         self.background = background
@@ -266,6 +270,9 @@ struct MapSnapshotView: View {
                         .frame(width: frame.size.width, height: frame.size.height)
                         .position(place(frame.center))
                 }
+            }
+            if let legend {
+                LegendView(legend: legend).position(place(legend.frame.center))
             }
         }
         .frame(width: size.width, height: size.height)

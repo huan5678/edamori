@@ -50,6 +50,12 @@ enum MarkerCatalog {
                                 "oct", "nov", "dec"].map { "month-\($0)" }),
     ]
 
+    /// In the picker's order; those it does not offer come last.
+    static func sorted(_ ids: [String]) -> [String] {
+        let known = groups.flatMap(\.ids).filter(ids.contains)
+        return known + ids.filter { !known.contains($0) }
+    }
+
     static func color(_ name: String) -> Color {
         let name = name.replacingOccurrences(of: "dark-", with: "")
         return colors.first { $0.0 == name }?.1 ?? colors[4].1

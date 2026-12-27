@@ -56,6 +56,33 @@ final class SheetSettingsTests: XCTestCase {
         XCTAssertFalse(off.isCompact || off.alignsWidths || off.showsNotes || off.colorsFreeTopics)
     }
 
+    func testLegendIsStoredLikeXmindAndReadBack() throws {
+        var sheet = sheet()
+        XCTAssertFalse(sheet.showsLegend)
+        XCTAssertNil(sheet.legendPosition)
+        sheet.rootTopic.markers = [Marker(markerId: "flag-red")]
+        sheet.rootTopic.children[0].markers = [Marker(markerId: "star-blue"), Marker(markerId: "flag-red")]
+        sheet.rootTopic.detachedChildren[0].markers = [Marker(markerId: "priority-1")]
+        // Whatever else a file has there stays.
+        sheet.rawFields["legend"] = .object(["groups": .array([])])
+        sheet.showsLegend = true
+        sheet.legendPosition = LayoutPoint(x: -120.5, y: 80)
+        sheet.setLegendName("需要決定", of: "flag-red")
+        sheet.setLegendName("之後改掉", of: "star-blue")
+        sheet.setLegendName(nil, of: "star-blue")
+        let read = try roundTrip(sheet)
+        XCTAssertEqual(read.rawFields["legend"], .object([
+            "groups": .array([]), "visibility": .string("visible"),
+            "position": .object(["x": .number(-120.5), "y": .number(80)]),
+            "markers": .object(["flag-red": .object(["name": .string("需要決定")])])]))
+        XCTAssertTrue(read.showsLegend)
+        XCTAssertEqual(read.legendPosition, LayoutPoint(x: -120.5, y: 80))
+        XCTAssertEqual(read.legendName(of: "flag-red"), "需要決定")
+        XCTAssertNil(read.legendName(of: "star-blue"))
+        XCTAssertEqual(Set(read.usedMarkerIds), ["flag-red", "star-blue", "priority-1"])
+        XCTAssertEqual(read.usedMarkerIds.count, 3)
+    }
+
     func testGlobalFontAndLineWidthGoOverTheThemeAndUnderTheTopic() {
         var sheet = sheet()
         sheet.rootTopic.update(id: "b") { $0.style = TopicStyle(properties: ["fo:font-family": .string("Menlo")]) }

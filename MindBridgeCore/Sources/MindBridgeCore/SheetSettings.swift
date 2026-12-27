@@ -192,6 +192,50 @@ extension Sheet {
         return []
     }
 
+    // MARK: Legend
+
+    private func legend(_ key: String) -> JSONValue? { rawFields["legend"]?[key] }
+
+    private mutating func setLegend(_ key: String, _ value: JSONValue?) {
+        var legend = rawFields["legend"]?.objectValue ?? [:]
+        legend[key] = value
+        rawFields["legend"] = legend.isEmpty ? nil : .object(legend)
+    }
+
+    public var showsLegend: Bool {
+        get { legend("visibility")?.stringValue == "visible" }
+        set { setLegend("visibility", .string(newValue ? "visible" : "hidden")) }
+    }
+
+    /// Top left corner, from the centre of the central topic.
+    public var legendPosition: LayoutPoint? {
+        get {
+            guard let x = legend("position")?["x"]?.numberValue, let y = legend("position")?["y"]?.numberValue,
+                  x.isFinite, y.isFinite else { return nil }
+            return LayoutPoint(x: x, y: y)
+        }
+        set { setLegend("position", newValue.map { .object(["x": .number($0.x), "y": .number($0.y)]) }) }
+    }
+
+    /// What the user calls a marker; nil: its usual name.
+    public func legendName(of markerId: String) -> String? {
+        let name = legend("markers")?[markerId]?["name"]?.stringValue
+        return name?.isEmpty == false ? name : nil
+    }
+
+    public mutating func setLegendName(_ name: String?, of markerId: String) {
+        var markers = legend("markers")?.objectValue ?? [:]
+        markers[markerId] = name.map { .object(["name": .string($0)]) }
+        setLegend("markers", markers.isEmpty ? nil : .object(markers))
+    }
+
+    /// Every marker of the sheet once, in the order they first appear.
+    public var usedMarkerIds: [String] {
+        var ids: [String] = [], seen: Set<String> = []
+        rootTopic.walk { for marker in $0.markers where seen.insert(marker.markerId).inserted { ids.append(marker.markerId) } }
+        return ids
+    }
+
     // MARK: Watermark
 
     public var watermark: Watermark? {

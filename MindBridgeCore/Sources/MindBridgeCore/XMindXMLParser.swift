@@ -111,7 +111,7 @@ private struct LegacyConverter {
         guard let rootElement = element.child("topic") else {
             throw XMindParseError.malformedContent("sheet has no root topic")
         }
-        return Sheet(
+        var sheet = Sheet(
             id: element.attributes["id"] ?? Topic.makeId(),
             title: element.child("title")?.text ?? "",
             rootTopic: topic(rootElement),
@@ -119,6 +119,15 @@ private struct LegacyConverter {
                 .compactMap(relationship),
             theme: styles.theme(element),
             rawFields: markerGroups.isEmpty ? [:] : ["customMarkerGroups": .array(markerGroups)])
+        if let legend = element.child("legend") {
+            sheet.showsLegend = legend.attributes["visibility"] == "visible"
+            sheet.legendPosition = position(legend).map { LayoutPoint(x: $0.x, y: $0.y) }
+            for marker in legend.items("marker-descriptions", "marker-description") {
+                guard let id = marker.attributes["marker-id"], let name = marker.attributes["description"] else { continue }
+                sheet.setLegendName(name, of: id)
+            }
+        }
+        return sheet
     }
 
     private func relationship(_ element: XMLElement) -> Relationship? {

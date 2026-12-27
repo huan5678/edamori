@@ -96,7 +96,7 @@ final class DocumentState: ObservableObject {
     @Published private(set) var peeked: Set<String> = []
     private var splits: [String: MindMapSplit] = [:]
     private var cached: (revision: Int, sheetIndex: Int, focus: String?, background: String?, peeked: Set<String>,
-                         layout: LayoutResult, styles: SheetStyles, sheet: Sheet)?
+                         layout: LayoutResult, styles: SheetStyles, sheet: Sheet, legend: LegendContent?)?
     /// Background chosen in ZEN mode, over the theme's.
     @Published var zenBackground: String?
 
@@ -110,11 +110,11 @@ final class DocumentState: ObservableObject {
 
     var sheet: Sheet { workbook.sheets[activeSheetIndex] }
 
-    private func derived() -> (layout: LayoutResult, styles: SheetStyles, sheet: Sheet) {
+    private func derived() -> (layout: LayoutResult, styles: SheetStyles, sheet: Sheet, legend: LegendContent?) {
         let background = isZen ? zenBackground : nil
         if let cached, cached.revision == revision, cached.sheetIndex == activeSheetIndex,
            cached.focus == focusedBranchId, cached.background == background, cached.peeked == peeked {
-            return (cached.layout, cached.styles, cached.sheet)
+            return (cached.layout, cached.styles, cached.sheet, cached.legend)
         }
         var shown = background.map(sheet.withBackground) ?? sheet
         for id in peeked { shown.rootTopic.update(id: id) { $0.collapsed = false } }
@@ -134,11 +134,14 @@ final class DocumentState: ObservableObject {
                 $0.rawFields["customWidth"] = .number(draftWidth.width)
             }
         }
-        let layout = LayoutEngine(keeping: splits).layout(
+        var layout = LayoutEngine(keeping: splits).layout(
             sheet: visible, measurer: CoreTextMeasurer(styles: styles))
         splits.merge(layout.splits) { _, new in new }
-        cached = (revision, activeSheetIndex, focusedBranchId, background, peeked, layout, styles, shown)
-        return (layout, styles, shown)
+        // Placed for the whole map, so not on a branch by itself.
+        let legend = focusedBranchId == nil ? LegendContent(shown, map: layout.bounds) : nil
+        if let legend { layout.bounds = layout.bounds.union(legend.frame) }
+        cached = (revision, activeSheetIndex, focusedBranchId, background, peeked, layout, styles, shown, legend)
+        return (layout, styles, shown, legend)
     }
 
     var layout: LayoutResult { derived().layout }
@@ -149,6 +152,7 @@ final class DocumentState: ObservableObject {
         objectWillChange.send()
     }
     var styles: SheetStyles { derived().styles }
+    var legend: LegendContent? { derived().legend }
     /// The sheet with the colours it is shown in.
     var shownSheet: Sheet { derived().sheet }
 

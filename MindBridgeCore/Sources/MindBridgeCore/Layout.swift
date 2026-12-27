@@ -30,6 +30,11 @@ public struct LayoutRect: Equatable, Sendable {
     public func intersects(_ other: LayoutRect) -> Bool {
         minX < other.maxX && other.minX < maxX && minY < other.maxY && other.minY < maxY
     }
+    public func union(_ other: LayoutRect) -> LayoutRect {
+        let x = min(minX, other.minX), y = min(minY, other.minY)
+        return LayoutRect(origin: LayoutPoint(x: x, y: y),
+                          size: LayoutSize(width: max(maxX, other.maxX) - x, height: max(maxY, other.maxY) - y))
+    }
     func offsetBy(dx: Double, dy: Double) -> LayoutRect {
         LayoutRect(origin: LayoutPoint(x: origin.x + dx, y: origin.y + dy), size: size)
     }
