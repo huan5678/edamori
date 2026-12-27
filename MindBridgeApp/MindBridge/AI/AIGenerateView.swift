@@ -268,6 +268,11 @@ struct AIGenerateView: View {
                 }
                 .disabled(model.isRunning || model.isReadingFile)
                 .help("換一種語言會重新把錄音轉成文字")
+                if model.sourceName != nil, !model.isReadingFile {
+                    Text("錄音轉出的文字可能有錯字，產生前可以先修改。")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             if let error = model.fileError {
