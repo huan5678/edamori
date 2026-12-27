@@ -29,8 +29,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nekonod.edamori
         PRODUCT_NAME: Edamori
-        MARKETING_VERSION: "1.1.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "4"
+        # Apple silicon only; 1.1.0 was the last version for Intel.
+        ARCHS: arm64
         SWIFT_VERSION: "5.0"
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         ENABLE_HARDENED_RUNTIME: YES

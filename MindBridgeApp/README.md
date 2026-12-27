@@ -34,12 +34,11 @@ open MindBridge.xcodeproj
 
 ## 目前狀態
 
-0.1.0 已以舊名 MindBridge 發布，支援 Apple 晶片與 Intel，有 Developer ID 簽章並通過 Apple 公證。
+1.2.0 起只支援 Apple 晶片；最後支援 Intel 的版本是 1.1.0。
 
 尚未驗證：
 - 注音輸入與觸控板手感
 - 在 Office 開啟匯出的 Word、Excel、PowerPoint 檔
-- 在 Intel Mac 上實際執行
 - 用 macOS 視窗分頁同時開多個檔案
 
 App Sandbox：
