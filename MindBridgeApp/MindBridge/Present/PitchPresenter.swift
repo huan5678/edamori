@@ -48,6 +48,25 @@ enum PitchTransition: String, CaseIterable, Identifiable {
         case .none: return "無"
         }
     }
+
+    var duration: Double {
+        switch self {
+        case .push, .zoom: return 0.4
+        case .fade: return 0.25
+        case .none: return 0
+        }
+    }
+
+    /// How a slide lies on a stage of this width, `progress` of the way
+    /// through the change. The presentation and the video both use this.
+    /// The old slide stays opaque below, so nothing flashes through.
+    func placement(isEntering: Bool, progress: CGFloat, direction: CGFloat = 1,
+                   width: CGFloat) -> (scale: CGFloat, offset: CGFloat, opacity: CGFloat) {
+        (// Settles from slightly larger, so the slide always covers the stage.
+         scale: self == .zoom && isEntering ? 1.12 - 0.12 * progress : 1,
+         offset: self == .push ? direction * width * (isEntering ? 1 - progress : -progress) : 0,
+         opacity: isEntering && (self == .fade || self == .zoom) ? progress : 1)
+    }
 }
 
 // MARK: - Show state
@@ -440,7 +459,7 @@ private struct PitchStage: View {
                 show.finishTransition(move)
                 return
             }
-            withAnimation(.easeInOut(duration: transition == .fade ? 0.25 : 0.4)) {
+            withAnimation(.easeInOut(duration: transition.duration)) {
                 settledCount = CGFloat(move)
             } completion: {
                 show.finishTransition(move)
@@ -473,22 +492,13 @@ private struct PitchMotion: ViewModifier, Animatable {
 
     private var progress: CGFloat { min(max(settled - move + 1, 0), 1) }
 
-    /// Settles from slightly larger, so the slide always covers the stage.
-    private var scale: CGFloat {
-        transition == .zoom && isEntering ? 1.12 - 0.12 * progress : 1
-    }
-
-    private var offset: CGFloat {
-        guard transition == .push else { return 0 }
-        return direction * width * (isEntering ? 1 - progress : -progress)
-    }
-
     func body(content: Content) -> some View {
+        let place = transition.placement(isEntering: isEntering, progress: progress,
+                                         direction: direction, width: width)
         content
-            .scaleEffect(scale)
-            .offset(x: offset)
-            // The old slide stays opaque below, so nothing flashes through.
-            .opacity(isEntering && (transition == .fade || transition == .zoom) ? progress : 1)
+            .scaleEffect(place.scale)
+            .offset(x: place.offset)
+            .opacity(place.opacity)
     }
 }
 

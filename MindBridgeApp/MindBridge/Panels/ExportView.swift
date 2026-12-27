@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 /// The formats a map can be saved as.
 enum ExportFormat: String, CaseIterable, Identifiable {
-    case png, pdf, svg, slides, docx, xlsx, pptx, markdown, text, opml, csv, ics, xmind
+    case png, pdf, svg, slides, video, docx, xlsx, pptx, markdown, text, opml, csv, ics, xmind
     var id: String { rawValue }
 
     var name: String {
@@ -15,6 +15,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
         case .pdf: return "PDF"
         case .svg: return "SVG 向量圖"
         case .slides: return "簡報 PDF"
+        case .video: return "簡報影片"
         case .docx: return "Word"
         case .xlsx: return "Excel"
         case .pptx: return "PowerPoint"
@@ -33,6 +34,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
         case .pdf: return "整張圖一頁，放大不失真。"
         case .svg: return "和畫布相同，放大不失真；文字轉成外框。"
         case .slides: return "每個分支一頁，和簡報模式相同。"
+        case .video: return "每個分支一頁，依序播放；配色和轉場與簡報模式相同，沒有聲音。"
         case .docx: return "層級轉成標題樣式，可產生目錄。"
         case .xlsx: return "每一層一欄，附標籤、進度、日期與負責人。"
         case .pptx: return "每個主要分支一張投影片，可再編輯。"
@@ -51,6 +53,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
         case .pdf: return "doc.richtext"
         case .svg: return "scribble.variable"
         case .slides, .pptx: return "rectangle.on.rectangle"
+        case .video: return "film"
         case .docx: return "doc.text"
         case .xlsx, .csv: return "tablecells"
         case .markdown: return "number"
@@ -64,6 +67,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
     var fileExtension: String {
         switch self {
         case .slides: return "pdf"
+        case .video: return "mp4"
         case .markdown: return "md"
         case .text: return "txt"
         default: return rawValue
@@ -71,7 +75,7 @@ enum ExportFormat: String, CaseIterable, Identifiable {
     }
 
     static let groups: [(String, [ExportFormat])] = [
-        ("圖像", [.png, .pdf, .svg]), ("簡報與文件", [.slides, .pptx, .docx, .xlsx]),
+        ("圖像", [.png, .pdf, .svg]), ("簡報與文件", [.slides, .video, .pptx, .docx, .xlsx]),
         ("文字與大綱", [.markdown, .text, .opml]), ("任務", [.csv, .ics]), ("心智圖", [.xmind]),
     ]
 }
@@ -86,6 +90,10 @@ struct ExportView: View {
     @State private var isTransparent = false
     @State private var allSheets = false
     @State private var error: String?
+    @State private var secondsPerSlide = 5
+    @State private var videoHeight = 1080
+    @State private var videoTask: Task<Void, Never>?
+    @State private var videoProgress = 0.0
 
     private var isPicture: Bool { [.png, .pdf, .svg].contains(format) }
     private var offersTransparency: Bool { format == .png || format == .svg }
@@ -108,6 +116,7 @@ struct ExportView: View {
                 }
                 .listStyle(.sidebar)
                 .frame(width: 180)
+                .disabled(videoTask != nil)
                 Divider()
                 VStack(alignment: .leading, spacing: 12) {
                     preview.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,16 +128,26 @@ struct ExportView: View {
             Divider()
             HStack {
                 if isEmptyExport {
-                    Text(format == .ics ? "還沒有設定日期的主題。" : "還沒有任務資訊。").foregroundStyle(.secondary)
+                    Text(format == .video ? "還沒有分支，沒有投影片可以播放。" : format == .ics ? "還沒有設定日期的主題。" : "還沒有任務資訊。").foregroundStyle(.secondary)
                 }
                 if let error { Text(error).foregroundStyle(.red).lineLimit(2) }
+                if videoTask != nil {
+                    ProgressView(value: videoProgress).frame(maxWidth: 260).accessibilityLabel("影片製作進度")
+                    Text("\(Int(videoProgress * 100))%").monospacedDigit().foregroundStyle(.secondary)
+                }
                 Spacer()
-                Button("取消", role: .cancel) { isPresented = false }.keyboardShortcut(.cancelAction)
-                Button("匯出…", action: export).keyboardShortcut(.defaultAction).disabled(isEmptyExport)
+                // While a video is being made, this stops it.
+                Button("取消", role: .cancel) {
+                    if let videoTask { videoTask.cancel() } else { isPresented = false }
+                }
+                .keyboardShortcut(.cancelAction)
+                Button("匯出…", action: export).keyboardShortcut(.defaultAction)
+                    .disabled(isEmptyExport || videoTask != nil)
             }
             .padding(12)
         }
         .frame(width: 720, height: 500)
+        .onDisappear { videoTask?.cancel() }
     }
 
     // MARK: Preview
@@ -162,7 +181,7 @@ struct ExportView: View {
         let text: String
         switch format {
         case .markdown: text = Exporter.markdown(sheet: state.sheet.asPlainOutline)
-        case .text, .docx, .xlsx, .pptx, .slides: text = Exporter.plainTextOutline(sheet: state.sheet.asPlainOutline)
+        case .text, .docx, .xlsx, .pptx, .slides, .video: text = Exporter.plainTextOutline(sheet: state.sheet.asPlainOutline)
         case .opml: text = Exporter.opml(sheet: state.sheet.asPlainOutline)
         case .csv: text = Exporter.tasksCSV(sheet: state.sheet)
         case .ics: text = Exporter.tasksICS(sheet: state.sheet)
@@ -188,6 +207,19 @@ struct ExportView: View {
                 }
                 .fixedSize()
             }
+            if format == .video {
+                LabeledContent("每張停留") {
+                    Slider(value: Binding(get: { Double(secondsPerSlide) }, set: { secondsPerSlide = Int($0) }),
+                           in: 2...15, step: 1).frame(width: 180)
+                    Text("\(secondsPerSlide) 秒").monospacedDigit().foregroundStyle(.secondary)
+                        .frame(width: 48, alignment: .trailing)
+                }
+                .fixedSize()
+                Picker("解析度", selection: $videoHeight) {
+                    Text("1080p").tag(1080); Text("4K").tag(2160)
+                }
+                .pickerStyle(.segmented).fixedSize()
+            }
             if offersAllSheets { Toggle("包含所有圖面", isOn: $allSheets) }
         }
     }
@@ -208,12 +240,30 @@ struct ExportView: View {
             .replacingOccurrences(of: "/", with: "-")
         panel.nameFieldStringValue = "\(name.prefix(60)).\(format.fileExtension)"
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        error = nil
+        if format == .video { return exportVideo(to: url) }
         do {
             try data().write(to: url, options: .atomic)
             isPresented = false
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } catch {
             self.error = "匯出失敗：\(error.localizedDescription)"
+        }
+    }
+
+    private func exportVideo(to url: URL) {
+        videoProgress = 0
+        videoTask = Task {
+            do {
+                try await PitchVideo.write(PitchRenderer(state: state), height: videoHeight,
+                                           secondsPerSlide: secondsPerSlide, to: url) { videoProgress = $0 }
+                isPresented = false
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch is CancellationError {
+            } catch {
+                self.error = "匯出失敗：\(error.localizedDescription)"
+            }
+            videoTask = nil
         }
     }
 
@@ -230,6 +280,7 @@ struct ExportView: View {
     /// Tasks formats are pointless, and an empty calendar is refused by
     /// some apps, when no topic has what they need.
     private var isEmptyExport: Bool {
+        if format == .video { return state.sheet.rootTopic.children.isEmpty }
         let tasks = state.sheet.allTasks()
         return format == .csv && tasks.isEmpty
             || format == .ics && !tasks.contains { $0.info.startDate != nil || $0.info.dueDate != nil }
@@ -251,6 +302,7 @@ struct ExportView: View {
         case .slides:
             guard let pdf = PitchExporter.pdf(state: state) else { throw RenderError() }
             return pdf
+        case .video: preconditionFailure("written by exportVideo")
         case .docx: return try Exporter.docx(sheet: sheet.asPlainOutline,
                                             resources: state.workbook.extraEntries)
         case .xlsx: return try Exporter.xlsx(workbook: outlineWorkbook)
