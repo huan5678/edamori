@@ -46,6 +46,11 @@ struct TopicMenu: View {
         Button("製作副本", action: on { state.duplicateSelected() }).disabled(isRoot)
         Button("拷貝樣式", action: on { state.copyStyle() })
         Button("貼上樣式", action: on { state.pasteStyle() }).disabled(state.copiedStyle == nil)
+        Menu("強調") { EmphasisButtons(current: topic.emphasis) { emphasis in on { state.toggleEmphasis(emphasis) }() } }
+        Button("只保留文字", action: on { state.keepTextOnly() })
+        if state.isSelected(topic.id), state.selectedFreeFrames.count > 1 {
+            Menu("對齊與均分") { ArrangeButtons(state: state) }
+        }
         Divider()
         if !topic.children.isEmpty {
             Menu("結構") {
@@ -65,6 +70,45 @@ struct TopicMenu: View {
             Button("僅刪除此主題（保留子主題）", action: on { state.deleteKeepingChildren() })
         }
         Button("刪除", role: .destructive, action: on { state.deleteSelected() }).disabled(isRoot)
+    }
+}
+
+extension TopicEmphasis {
+    var name: String {
+        switch self {
+        case .veryImportant: return "很重要"
+        case .important: return "重要"
+        case .crossedOut: return "劃掉"
+        }
+    }
+}
+
+/// Without shortcuts of their own: without ⌘ they would take the keys away
+/// from text fields. The canvas knows them.
+struct EmphasisButtons: View {
+    let current: TopicEmphasis?
+    let toggle: (TopicEmphasis?) -> Void
+
+    var body: some View {
+        ForEach(Array(TopicEmphasis.allCases.enumerated()), id: \.element) { index, emphasis in
+            Toggle("\(emphasis.name)（⌥⇧\(index + 1)）", isOn: Binding(get: { current == emphasis }, set: { _ in toggle(emphasis) }))
+        }
+        Divider()
+        Button("取消強調（⌥⇧0）") { toggle(nil) }.disabled(current == nil)
+    }
+}
+
+struct ArrangeButtons: View {
+    let state: DocumentState?
+
+    var body: some View {
+        let count = state?.selectedFreeFrames.count ?? 0
+        ForEach([(TopicArrangement.left, "靠左對齊"), (.center, "左右置中"), (.right, "靠右對齊"),
+                 (.top, "靠上對齊"), (.middle, "上下置中"), (.bottom, "靠下對齊"),
+                 (.spreadAcross, "水平均分"), (.spreadDown, "垂直均分")], id: \.0) { arrangement, name in
+            if arrangement == .top || arrangement == .spreadAcross { Divider() }
+            Button(name) { state?.arrange(arrangement) }.disabled(count < arrangement.minimumCount)
+        }
     }
 }
 

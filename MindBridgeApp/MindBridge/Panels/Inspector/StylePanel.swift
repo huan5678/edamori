@@ -204,6 +204,16 @@ struct StylePanel: View {
 
     private var actions: some View {
         InspectorSection("樣式") {
+            InspectorRow("強調") {
+                Picker("強調", selection: Binding(get: { topic.emphasis }, set: { new in
+                    if new != topic.emphasis { state.toggleEmphasis(new) }
+                })) {
+                    Text("無").tag(TopicEmphasis?.none)
+                    ForEach(TopicEmphasis.allCases, id: \.self) { Text($0.name).tag(Optional($0)) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
             HStack {
                 Button("拷貝") { state.copyStyle() }.help("拷貝樣式（⌥⌘C）")
                 Button("貼上") { state.pasteStyle() }.disabled(state.copiedStyle == nil)
@@ -213,6 +223,7 @@ struct StylePanel: View {
                         .disabled(topic.id == state.sheet.rootTopic.id)
                     Button("所有子主題") { state.spreadStyle(toDescendants: true) }
                         .disabled(topic.children.isEmpty)
+                    Button("同類主題（⌥⌘U）") { state.spreadStyleToSameKind() }
                 }
                 .fixedSize()
                 Spacer(minLength: 0)

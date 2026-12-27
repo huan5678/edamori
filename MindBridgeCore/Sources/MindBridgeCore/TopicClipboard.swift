@@ -87,6 +87,10 @@ extension Sheet {
     public func withFreshIds() -> Sheet {
         var map: [String: String] = [:]
         rootTopic.walk { map[$0.id] = Topic.makeId() }
+        return replacingIds(map)
+    }
+
+    func replacingIds(_ map: [String: String]) -> Sheet {
         var copy = self
         copy.id = Topic.makeId()
         copy.rootTopic = rootTopic.replacingIds(map)

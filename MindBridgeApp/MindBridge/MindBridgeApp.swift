@@ -114,6 +114,7 @@ struct MindBridgeCommands: Commands {
                 Button("用 AI 產生心智圖…") { show(.generate) }.disabled(state == nil)
             }
             Button("匯入…") { ImportHelper.importAsNewDocument() }
+            Button("合併其他檔案…") { state.map(ImportHelper.merge) }.disabled(state == nil)
         }
         CommandGroup(after: .importExport) {
             Button("匯出…") { show(.export) }
@@ -230,7 +231,14 @@ struct MindBridgeCommands: Commands {
                     .keyboardShortcut(",", modifiers: [.command, .shift])
                 Button("清除樣式") { state?.clearStyle() }
                     .keyboardShortcut("0", modifiers: [.command, .option])
+                Button("套用樣式到同類主題") { state?.spreadStyleToSameKind() }
+                    .keyboardShortcut("u", modifiers: [.command, .option])
+                Menu("強調") {
+                    EmphasisButtons(current: state?.selectedTopicId.flatMap { state?.topic($0) }?.emphasis) { state?.toggleEmphasis($0) }
+                }
+                Button("只保留文字") { state?.keepTextOnly() }
                 Divider()
+                Menu("對齊與均分自由主題") { ArrangeButtons(state: state) }
                 Menu("結構") {
                     ForEach(StructureType.allCases, id: \.self) { type in
                         Button(type.displayName) {

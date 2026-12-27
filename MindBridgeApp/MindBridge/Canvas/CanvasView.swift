@@ -814,6 +814,16 @@ struct CanvasView: View {
         guard state.editingTopicId == nil else { return .ignored }
         // Arrow keys carry flags of their own as well.
         let modifiers = press.modifiers.intersection([.command, .option, .shift, .control])
+        // ⌥ changes what the number keys type, so go by the key itself.
+        if modifiers == [.option, .shift], state.selectedTopicId != nil, let code = NSApp.currentEvent?.keyCode {
+            switch code {
+            case 18: state.toggleEmphasis(.veryImportant); return .handled
+            case 19: state.toggleEmphasis(.important); return .handled
+            case 20: state.toggleEmphasis(.crossedOut); return .handled
+            case 29: state.toggleEmphasis(nil); return .handled
+            default: break
+            }
+        }
         switch (press.key, modifiers) {
         case (.tab, []): state.addChild(to: nil)
         case (.return, []): state.addSibling(to: nil)

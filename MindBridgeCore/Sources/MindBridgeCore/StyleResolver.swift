@@ -238,7 +238,8 @@ public struct SheetStyles: Equatable, Sendable {
         let theme = sheet.theme?.objectValue ?? [:]
         let hasColorTheme = theme["colorThemeId"]?.stringValue != nil
         func properties(_ topicClass: String) -> [String: JSONValue] {
-            theme[topicClass]?["properties"]?.objectValue ?? [:]
+            theme[topicClass]?["properties"]?.objectValue
+                ?? TopicEmphasis(rawValue: topicClass)?.look.mapValues(JSONValue.string) ?? [:]
         }
         let map = sheet.mapProperties
         let hasTheme = !map.isEmpty || !properties("centralTopic").isEmpty

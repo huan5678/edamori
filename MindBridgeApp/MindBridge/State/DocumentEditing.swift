@@ -585,6 +585,49 @@ extension DocumentState {
         }
     }
 
+    /// Give the topic's own style to every topic of its type.
+    func spreadStyleToSameKind() {
+        guard let id = selectedTopicId, let source = topic(id) else { return }
+        let style = source.style.map { TopicStyle(properties: $0.properties) }
+        mutateSheet("套用樣式到同類主題") { sheet in
+            for other in sheet.topicIds(sameKindAs: id) where other != id {
+                sheet.rootTopic.update(id: other) { $0.style = style }
+            }
+        }
+    }
+
+    /// Choosing the one a topic has takes it off again.
+    func toggleEmphasis(_ emphasis: TopicEmphasis?) {
+        guard let id = selectedTopicId, let first = topic(id) else { return }
+        let new = first.emphasis == emphasis ? nil : emphasis, ids = Array(selection)
+        mutateSheet(new.map { "標為\($0.name)" } ?? "取消強調") { $0.setEmphasis(new, of: ids) }
+    }
+
+    func keepTextOnly() { updateSelected("只保留文字") { $0.keepTextOnly() } }
+
+    // MARK: Lining up free topics
+
+    /// The selected free topics; where the others go is up to the structure.
+    var selectedFreeFrames: [String: LayoutRect] {
+        guard canAddFreeTopic, selection.count > 1 else { return [:] }
+        let free = Set(sheet.freeTopics.map(\.id))
+        return Dictionary(uniqueKeysWithValues: selection.filter(free.contains).compactMap { id in
+            layout.frames[id].map { (id, $0) }
+        })
+    }
+
+    func arrange(_ arrangement: TopicArrangement) {
+        let frames = selectedFreeFrames
+        guard frames.count >= arrangement.minimumCount else { NSSound.beep(); return }
+        let centers = arrangement.centers(of: frames)
+        mutateSheet(arrangement.isSpread ? "均分間距" : "對齊主題") { sheet in
+            for (id, center) in centers {
+                sheet.rootTopic.update(id: id) { $0.position = TopicPosition(x: center.x, y: center.y) }
+            }
+            sheet.assignZones(to: Set(centers.keys), centers: centers)
+        }
+    }
+
     func applyTheme(_ theme: MapTheme, resettingTopics: Bool = false) {
         mutateSheet("套用配色「\(theme.name)」") {
             $0 = theme.applied(to: $0, resettingTopics: resettingTopics)
