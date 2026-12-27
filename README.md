@@ -4,10 +4,10 @@ Mac 心智圖桌面應用（SwiftUI + AppKit）。
 
 ## 下載
 
-到 [Releases](https://github.com/huan5678/edamori/releases/latest) 下載對應的 DMG，打開後把 App 拖進「應用程式」。需要 macOS 14 以上。0.1.0 版仍使用舊名 MindBridge。
+到 [Releases](https://github.com/huan5678/edamori/releases/latest) 下載對應的 DMG，打開後把 App 拖進「應用程式」；也可以改用 PKG 安裝程式。需要 macOS 14 以上。0.1.0 版仍使用舊名 MindBridge。
 
-- Apple 晶片（M 系列）：檔名結尾為 `AppleSilicon-arm64.dmg`
-- Intel：檔名結尾為 `Intel-x86_64.dmg`
+- Apple 晶片（M 系列）：檔名含 `AppleSilicon-arm64`
+- Intel：檔名含 `Intel-x86_64`
 
 不確定是哪一種，可看左上角蘋果選單的「關於這台 Mac」。
 
@@ -46,7 +46,7 @@ swift test
 scripts/release.sh
 ```
 
-腳本會跑測試、建置、簽章、公證，並在 `dist/<版本>/` 產生兩種晶片的 DMG，最後印出建立 GitHub release 的指令。憑證等事前準備寫在腳本開頭。
+腳本會跑測試、建置、簽章、公證，並在 `dist/<版本>/` 產生兩種晶片的 DMG 與 PKG，最後印出建立 GitHub release 的指令。憑證等事前準備寫在腳本開頭。
 
 ## 目前狀態
 
@@ -54,4 +54,4 @@ scripts/release.sh
 
 逐項功能狀態與已知缺口見 `FEATURE-COMPARISON.md`。
 
-Bundle ID 為 `com.nekonod.edamori`，已開啟 App Sandbox（權限見 `MindBridgeApp/MindBridge/Edamori.entitlements`）；尚未送審 Mac App Store。
+Bundle ID 為 `com.nekonod.edamori`，已開啟 App Sandbox（權限見 `MindBridgeApp/MindBridge/Edamori.entitlements`）。
