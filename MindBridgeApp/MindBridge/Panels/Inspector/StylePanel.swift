@@ -11,7 +11,10 @@ struct StylePanel: View {
     private func isSet(_ key: String) -> Bool { topic.style?.properties[key] != nil }
 
     var body: some View {
-        StructurePicker(state: state, topic: topic)
+        // That of the whole map is on the sheet's page.
+        if topic.id != state.sheet.rootTopic.id, !topic.children.isEmpty {
+            StructurePicker(state: state, topic: topic)
+        }
         shapeSection
         textSection
         lineSection
@@ -239,24 +242,21 @@ struct StructurePicker: View {
     let topic: Topic
 
     var body: some View {
-        // A topic without children shows no structure; offer the map's.
-        let root = state.topic(state.visibleRootId) ?? state.sheet.rootTopic
-        let target = topic.children.isEmpty ? root : topic
-        let current = state.sheet.effectiveStructure(of: target.id)
-        InspectorSection(target.id == state.sheet.rootTopic.id ? "整張圖的結構" : "分支結構") {
+        let current = state.sheet.effectiveStructure(of: topic.id)
+        InspectorSection(topic.id == state.sheet.rootTopic.id ? "整張圖的結構" : "分支結構") {
             OptionGrid(items: StructureType.allCases, columns: 3, isOn: { $0 == current },
                        name: \.displayName, showsNames: true,
-                       onPick: { state.setStructure(topicId: target.id, $0) }) { type in
+                       onPick: { state.setStructure(topicId: topic.id, $0) }) { type in
                 StructurePicture(type: type)
             }
             if current.variants.count > 1 {
                 let picker = Picker("方向", selection: Binding(
                     get: {
-                        current.variants.first { $0.structureClass == target.structureClass }?
-                            .structureClass ?? (opensLeft(target, current) ? current.variants[1].structureClass
+                        current.variants.first { $0.structureClass == topic.structureClass }?
+                            .structureClass ?? (opensLeft(topic, current) ? current.variants[1].structureClass
                                                 : current.defaultStructureClass)
                     },
-                    set: { state.setStructure(topicId: target.id, structureClass: $0) })) {
+                    set: { state.setStructure(topicId: topic.id, structureClass: $0) })) {
                     ForEach(current.variants, id: \.structureClass) { Text($0.name).tag($0.structureClass) }
                 }
                 // More would make the inspector wider than it is.
