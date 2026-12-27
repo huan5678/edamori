@@ -1,6 +1,7 @@
 // AIGenerateView.swift — sheet that drafts a new map with the on-device model.
 //
-// Left: a topic, pasted text, or the text of a dropped / picked file.
+// Left: a topic, pasted text, or the text of a dropped / picked file,
+// which may be a recording.
 // Right: the map growing live as an indented tree. Nothing is created until
 // the user presses 建立心智圖, which hands a Workbook to `onCreate`.
 
@@ -29,6 +30,18 @@ final class AIGenerateModel: ObservableObject {
     @Published var sourceName: String?
     @Published var isReadingFile = false
     @Published var fileError: String?
+    /// What is being done with a recording.
+    @Published var readingStep: String?
+    /// The recording the text came from, to listen again in another language.
+    @Published private(set) var recording: URL?
+    @Published var language = UserDefaults.standard.string(forKey: languageKey) ?? "zh_TW" {
+        didSet {
+            guard language != oldValue else { return }
+            UserDefaults.standard.set(language, forKey: Self.languageKey)
+            if let recording { load(recording) }
+        }
+    }
+    private static let languageKey = "mindbridge.recordingLanguage"
 
     private var task: Task<Void, Never>?
     private var readTask: Task<Void, Never>?
@@ -90,9 +103,19 @@ final class AIGenerateModel: ObservableObject {
         readTask?.cancel()
         fileError = nil
         isReadingFile = true
+        readingStep = nil
+        let isRecording = AISourceReader.isRecording(url)
+        recording = isRecording ? url : nil
         readTask = Task {
             do {
-                let content = try await AISourceReader.text(of: url)
+                let content = if isRecording, #available(macOS 26, *) {
+                    try await AudioTranscriber.text(of: url, language: language) { step in
+                        Task { @MainActor in if self.isReadingFile, self.recording == url { self.show(step) } }
+                    }
+                } else {
+                    try await AISourceReader.text(of: url)
+                }
+                try Task.checkCancellation()
                 text = content
                 sourceName = url.lastPathComponent
             } catch is CancellationError {
@@ -104,8 +127,23 @@ final class AIGenerateModel: ObservableObject {
         }
     }
 
+    @available(macOS 26, *)
+    private func show(_ step: AudioTranscriber.Step) {
+        readingStep = switch step {
+        case .downloading(let share): "正在下載語音模型… \(Int(share * 100))%"
+        case .listening(let share): "正在把錄音轉成文字… \(Int(share * 100))%"
+        }
+    }
+
+    func stopReading() {
+        readTask?.cancel()
+        isReadingFile = false
+        if sourceName == nil { recording = nil }
+    }
+
     func removeSource() {
         sourceName = nil
+        recording = nil
         text = ""
     }
 
@@ -124,6 +162,7 @@ struct AIGenerateView: View {
     @Binding var isPresented: Bool
     @StateObject private var model: AIGenerateModel
     @State private var isDropTarget = false
+    @State private var languages: [Locale] = []
 
     init(onCreate: @escaping (Workbook) -> Void, isPresented: Binding<Bool>) {
         self.init(onCreate: onCreate, isPresented: isPresented, model: AIGenerateModel())
@@ -167,6 +206,10 @@ struct AIGenerateView: View {
         .onDrop(of: [.fileURL], isTargeted: $isDropTarget, perform: handleDrop)
         .onAppear { AIAssistant.prewarm() }
         .onDisappear { model.cancelAll() }
+        .task {
+            guard #available(macOS 26, *) else { return }
+            languages = await AudioTranscriber.languages.sorted { name($0) < name($1) }
+        }
     }
 
     // MARK: Input
@@ -186,9 +229,9 @@ struct AIGenerateView: View {
 
             editor
 
-            if let name = model.sourceName {
+            if let name = model.sourceName, !model.isReadingFile {
                 HStack(spacing: 8) {
-                    Image(systemName: "doc.text")
+                    Image(systemName: model.recording == nil ? "doc.text" : "waveform")
                         .foregroundStyle(.secondary)
                     Text(name)
                         .lineLimit(1)
@@ -205,14 +248,26 @@ struct AIGenerateView: View {
                         .disabled(model.isReadingFile || model.isRunning)
                     if model.isReadingFile {
                         ProgressView().controlSize(.small)
-                        Text("正在讀取文字…")
+                        Text(model.readingStep ?? "正在讀取文字…").monospacedDigit()
+                        if model.recording != nil {
+                            Spacer(minLength: 0)
+                            Button("停止") { model.stopReading() }
+                        }
                     } else {
-                        Text("文字、PDF 或筆記照片，也能直接拖進來")
+                        Text("文字、PDF、筆記照片或錄音，也能直接拖進來")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
+            }
+
+            if model.recording != nil, !languages.isEmpty {
+                Picker("錄音語言", selection: $model.language) {
+                    ForEach(languages, id: \.identifier) { Text(name($0)).tag($0.identifier) }
+                }
+                .disabled(model.isRunning || model.isReadingFile)
+                .help("換一種語言會重新把錄音轉成文字")
             }
 
             if let error = model.fileError {
@@ -233,6 +288,10 @@ struct AIGenerateView: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func name(_ language: Locale) -> String {
+        Locale(identifier: "zh_TW").localizedString(forIdentifier: language.identifier) ?? language.identifier
     }
 
     private var editor: some View {

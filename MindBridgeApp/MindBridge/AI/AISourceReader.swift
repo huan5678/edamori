@@ -1,6 +1,7 @@
 // AISourceReader.swift — text out of a dropped or picked file for
 // AIGenerateView: plain text / Markdown, PDF (PDFKit) and photos or scans
-// (Vision OCR, Traditional Chinese + English). Everything stays on the Mac.
+// (Vision OCR, Traditional Chinese + English). Recordings go to
+// AudioTranscriber. Everything stays on the Mac.
 
 import AppKit
 import PDFKit
@@ -14,8 +15,15 @@ struct AISourceError: LocalizedError {
 
 enum AISourceReader {
 
-    static let contentTypes: [UTType] =
-        [.plainText, UTType(filenameExtension: "md") ?? .text, .pdf, .image]
+    static let contentTypes: [UTType] = {
+        let types: [UTType] = [.plainText, UTType(filenameExtension: "md") ?? .text, .pdf, .image]
+        if #available(macOS 26, *) { return types + [.audio] }
+        return types
+    }()
+
+    static func isRecording(_ url: URL) -> Bool {
+        UTType(filenameExtension: url.pathExtension)?.conforms(to: .audio) == true
+    }
 
     /// Reads off the main actor; throws `AISourceError` with a message for
     /// the user, or `CancellationError`.
@@ -33,7 +41,7 @@ enum AISourceReader {
             } else if type.conforms(to: .text) {
                 text = try plainText(url)
             } else {
-                throw AISourceError("不支援這種檔案。請使用文字、Markdown、PDF 或圖片。")
+                throw AISourceError("不支援這種檔案。請使用文字、Markdown、PDF、圖片或錄音。")
             }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
