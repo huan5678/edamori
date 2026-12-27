@@ -54,7 +54,7 @@ cd MindBridgeCore
 swift test
 ```
 
-共 176 個測試。`XmindFilesTests` 需要本機安裝對應的軟體，沒有安裝時自動跳過。
+共 181 個測試。`XmindFilesTests` 需要本機安裝對應的軟體，沒有安裝時自動跳過。
 
 `Samples/` 是自製的新舊格式測試檔，以 `python3 tools/make_samples.py` 重新產生。
 
